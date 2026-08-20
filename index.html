@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeri Foto</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .tambah {
+      display: block;
+      margin: 20px auto;
+      padding: 12px;
+      background: #222;
+      color: white;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      width: 180px;
+    }
+
+    input {
+      display: none;
+    }
+
+    #galeri {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .foto {
+      position: relative;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .foto img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .hapus {
+      width: 100%;
+      border: none;
+      padding: 8px;
+      background: crimson;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>📷 Galeri Saya</h1>
+
+  <label class="tambah" for="upload">
+    + Tambah Foto
+  </label>
+
+  <input type="file" id="upload" accept="image/*" multiple>
+
+  <div id="galeri"></div>
+
+  <script>
+    const upload = document.getElementById("upload");
+    const galeri = document.getElementById("galeri");
+
+    // Ambil foto yang sudah tersimpan
+    let fotoTersimpan =
+      JSON.parse(localStorage.getItem("fotoGaleri")) || [];
+
+    tampilkanFoto();
+
+    upload.addEventListener("change", function() {
+      const files = this.files;
+
+      for (let file of files) {
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+          fotoTersimpan.push(e.target.result);
+
+          localStorage.setItem(
+            "fotoGaleri",
+            JSON.stringify(fotoTersimpan)
+          );
+
+          tampilkanFoto();
+        };
+
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function tampilkanFoto() {
+      galeri.innerHTML = "";
+
+      fotoTersimpan.forEach((foto, index) => {
+        galeri.innerHTML += `
+          <div class="foto">
+            <img src="${foto}">
+            <button class="hapus" onclick="hapusFoto(${index})">
+              Hapus
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    function hapusFoto(index) {
+      fotoTersimpan.splice(index, 1);
+
+      localStorage.setItem(
+        "fotoGaleri",
+        JSON.stringify(fotoTersimpan)
+      );
+
+      tampilkanFoto();
+    }
+  </script>
+
+</body>
+</html>
